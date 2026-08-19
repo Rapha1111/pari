@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#151821">
+<title>Paris entre amis</title>
+<style>
+  :root{
+    --bg:#0f1117;
+    --bg-soft:#171a24;
+    --card:#1e2230;
+    --card-border:#2b3042;
+    --text:#f2f3f7;
+    --text-dim:#9096ab;
+    --accent-a:#4f8cff;
+    --accent-a-soft:rgba(79,140,255,.15);
+    --accent-b:#ff7a59;
+    --accent-b-soft:rgba(255,122,89,.15);
+    --green:#3ddc97;
+    --green-soft:rgba(61,220,151,.15);
+    --red:#ff5d6c;
+    --red-soft:rgba(255,93,108,.15);
+    --radius:18px;
+    --shadow:0 8px 24px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  #app{
+    max-width:520px;
+    margin:0 auto;
+    padding:20px 16px 40px;
+    min-height:100vh;
+  }
+  h1{
+    font-size:22px;
+    margin:4px 0 2px;
+    text-align:center;
+  }
+  .subtitle{
+    text-align:center;
+    color:var(--text-dim);
+    font-size:14px;
+    margin:0 0 20px;
+  }
+  .card{
+    background:var(--card);
+    border:1px solid var(--card-border);
+    border-radius:var(--radius);
+    padding:18px;
+    margin-bottom:16px;
+    box-shadow:var(--shadow);
+  }
+  label{
+    display:block;
+    font-size:13px;
+    color:var(--text-dim);
+    margin-bottom:6px;
+    font-weight:600;
+  }
+  input[type="text"], input[type="number"]{
+    width:100%;
+    padding:14px 14px;
+    border-radius:12px;
+    border:1px solid var(--card-border);
+    background:var(--bg-soft);
+    color:var(--text);
+    font-size:16px;
+    margin-bottom:14px;
+    outline:none;
+  }
+  input:focus{border-color:var(--accent-a);}
+  .btn{
+    display:block;
+    width:100%;
+    padding:15px 16px;
+    border-radius:14px;
+    border:none;
+    font-size:16px;
+    font-weight:700;
+    cursor:pointer;
+    text-align:center;
+    transition:transform .05s ease;
+  }
+  .btn:active{transform:scale(.97);}
+  .btn-primary{background:linear-gradient(135deg,var(--accent-a),#3f6fe0); color:#fff;}
+  .btn-danger{background:linear-gradient(135deg,var(--red),#e0455a); color:#fff;}
+  .btn-ghost{
+    background:transparent;
+    border:1px solid var(--card-border);
+    color:var(--text-dim);
+  }
+  .btn-green{background:linear-gradient(135deg,var(--green),#22b57a); color:#062018;}
+  .btn-row{display:flex; gap:10px;}
+  .btn-row .btn{flex:1;}
+  .side-toggle{
+    display:flex;
+    gap:10px;
+    margin-bottom:14px;
+  }
+  .side-btn{
+    flex:1;
+    padding:14px 8px;
+    border-radius:12px;
+    border:2px solid var(--card-border);
+    background:var(--bg-soft);
+    color:var(--text);
+    font-size:15px;
+    font-weight:700;
+    text-align:center;
+    cursor:pointer;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  .side-btn.selected-a{border-color:var(--accent-a); background:var(--accent-a-soft); color:var(--accent-a);}
+  .side-btn.selected-b{border-color:var(--accent-b); background:var(--accent-b-soft); color:var(--accent-b);}
+
+  .vs-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin-bottom:6px;
+  }
+  .vs-name{
+    flex:1;
+    text-align:center;
+    font-size:17px;
+    font-weight:800;
+    padding:10px 6px;
+    border-radius:12px;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  .vs-name.a{background:var(--accent-a-soft); color:var(--accent-a);}
+  .vs-name.b{background:var(--accent-b-soft); color:var(--accent-b);}
+  .vs-sep{color:var(--text-dim); font-weight:700; font-size:13px;}
+
+  .totals-row{
+    display:flex;
+    gap:10px;
+    margin:14px 0 4px;
+  }
+  .total-box{
+    flex:1;
+    text-align:center;
+    padding:10px 6px;
+    border-radius:12px;
+    background:var(--bg-soft);
+  }
+  .total-box .amt{font-size:18px; font-weight:800;}
+  .total-box .lbl{font-size:11px; color:var(--text-dim); margin-top:2px;}
+
+  .bet-item{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:12px 4px;
+    border-bottom:1px solid var(--card-border);
+    gap:10px;
+  }
+  .bet-item:last-child{border-bottom:none;}
+  .bet-info{display:flex; flex-direction:column; min-width:0;}
+  .bet-name{font-weight:700; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .bet-side{font-size:12px; margin-top:2px;}
+  .bet-side.a{color:var(--accent-a);}
+  .bet-side.b{color:var(--accent-b);}
+  .bet-amount{font-weight:700; font-size:15px; white-space:nowrap;}
+  .bet-remove{
+    background:none;
+    border:none;
+    color:var(--text-dim);
+    font-size:20px;
+    line-height:1;
+    padding:4px 6px;
+    cursor:pointer;
+  }
+  .empty-state{
+    text-align:center;
+    color:var(--text-dim);
+    font-size:14px;
+    padding:18px 0;
+  }
+  .section-title{
+    font-size:13px;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+    color:var(--text-dim);
+    font-weight:700;
+    margin:0 0 10px;
+  }
+  .winner-banner{
+    text-align:center;
+    padding:16px;
+    border-radius:14px;
+    font-weight:800;
+    font-size:17px;
+    margin-bottom:16px;
+  }
+  .winner-banner.a{background:var(--accent-a-soft); color:var(--accent-a);}
+  .winner-banner.b{background:var(--accent-b-soft); color:var(--accent-b);}
+  .result-item{
+    padding:12px 4px;
+    border-bottom:1px solid var(--card-border);
+  }
+  .result-item:last-child{border-bottom:none;}
+  .result-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    gap:10px;
+  }
+  .result-name{font-weight:700; font-size:15px;}
+  .result-profit{font-weight:800; font-size:16px; white-space:nowrap;}
+  .result-profit.win{color:var(--green);}
+  .result-profit.lose{color:var(--red);}
+  .result-detail{font-size:12px; color:var(--text-dim); margin-top:2px;}
+  .pill{
+    display:inline-block;
+    padding:2px 8px;
+    border-radius:20px;
+    font-size:10px;
+    font-weight:700;
+    margin-left:6px;
+  }
+  .pill.a{background:var(--accent-a-soft); color:var(--accent-a);}
+  .pill.b{background:var(--accent-b-soft); color:var(--accent-b);}
+  .note{
+    background:var(--bg-soft);
+    border-radius:12px;
+    padding:12px 14px;
+    font-size:13px;
+    color:var(--text-dim);
+    margin-bottom:14px;
+    line-height:1.5;
+  }
+  .top-actions{
+    display:flex;
+    justify-content:flex-end;
+    margin-bottom:8px;
+  }
+  .link-btn{
+    background:none;
+    border:none;
+    color:var(--text-dim);
+    font-size:13px;
+    text-decoration:underline;
+    cursor:pointer;
+    padding:6px;
+  }
+  .lock-icon{font-size:13px; margin-right:4px;}
+  @media (prefers-color-scheme: light){
+    :root{
+      --bg:#f4f5f9;
+      --bg-soft:#eceef4;
+      --card:#ffffff;
+      --card-border:#e2e5ee;
+      --text:#1b1e27;
+      --text-dim:#6a6f80;
+      --shadow:0 8px 20px rgba(30,40,80,.10);
+    }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var STORAGE_KEY = "paris-entre-amis-state-v1";
+
+  function loadState(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return null;
+      return JSON.parse(raw);
+    }catch(e){ return null; }
+  }
+
+  function saveState(){
+    try{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }catch(e){ /* stockage indisponible, on continue sans persister */ }
+  }
+
+  var defaultState = {
+    stage: "setup",       // setup -> betting -> closed -> finished
+    nameA: "",
+    nameB: "",
+    bets: [],             // {id, name, side ('a'|'b'), amount}
+    winner: null           // 'a' | 'b'
+  };
+
+  var state = loadState() || JSON.parse(JSON.stringify(defaultState));
+
+  function fmt(n){
+    var v = Math.round(n * 100) / 100;
+    return v.toLocaleString('fr-FR', {minimumFractionDigits:2, maximumFractionDigits:2}) + " €";
+  }
+
+  function uid(){
+    return 'b' + Math.floor(Math.random()*1e9) + '_' + state.bets.length;
+  }
+
+  function totalFor(side){
+    return state.bets.reduce(function(sum, b){ return side ? (b.side===side? sum+b.amount : sum) : sum; }, 0);
+  }
+
+  function el(tag, attrs, children){
+    var e = document.createElement(tag);
+    attrs = attrs || {};
+    Object.keys(attrs).forEach(function(k){
+      if(k === "class") e.className = attrs[k];
+      else if(k === "html") e.innerHTML = attrs[k];
+      else if(k.indexOf("on") === 0) e.addEventListener(k.slice(2), attrs[k]);
+      else e.setAttribute(k, attrs[k]);
+    });
+    (children||[]).forEach(function(c){
+      if(c === null || c === undefined) return;
+      if(typeof c === "string") e.appendChild(document.createTextNode(c));
+      else e.appendChild(c);
+    });
+    return e;
+  }
+
+  function resetAll(){
+    if(confirm("Effacer la partie en cours et recommencer à zéro ?")){
+      state = JSON.parse(JSON.stringify(defaultState));
+      saveState();
+      render();
+    }
+  }
+
+  function renderSetup(container){
+    container.appendChild(el("h1", {}, ["🎲 Paris entre amis"]));
+    container.appendChild(el("p", {class:"subtitle"}, ["Tout se passe sur ce téléphone, sans réseau ni serveur."]));
+
+    var card = el("div", {class:"card"});
+    card.appendChild(el("label", {}, ["Nom du joueur / camp 1"]));
+    var inputA = el("input", {type:"text", placeholder:"Ex : Thomas", value: state.nameA});
+    card.appendChild(inputA);
+
+    card.appendChild(el("label", {}, ["Nom du joueur / camp 2"]));
+    var inputB = el("input", {type:"text", placeholder:"Ex : Julien", value: state.nameB});
+    card.appendChild(inputB);
+
+    var btn = el("button", {class:"btn btn-primary", onclick:function(){
+      var a = inputA.value.trim();
+      var b = inputB.value.trim();
+      if(!a || !b){
+        alert("Merci de donner un nom pour chaque joueur.");
+        return;
+      }
+      state.nameA = a;
+      state.nameB = b;
+      state.stage = "betting";
+      saveState();
+      render();
+    }}, ["Créer la partie"]);
+    card.appendChild(btn);
+    container.appendChild(card);
+
+    container.appendChild(el("div", {class:"note"}, [
+      "Ensuite, chaque parieur pourra venir sur ce téléphone, indiquer son nom, choisir sur qui il mise et le montant. Quand tout le monde a misé, tu clôtures les paris puis tu déclares le gagnant : le site répartit automatiquement les gains."
+    ]));
+  }
+
+  function renderBetting(container, locked){
+    container.appendChild(el("div", {class:"top-actions"}, [
+      el("button", {class:"link-btn", onclick:resetAll}, ["Recommencer"])
+    ]));
+
+    container.appendChild(el("h1", {}, ["🎲 Paris entre amis"]));
+
+    var totalA = totalFor('a');
+    var totalB = totalFor('b');
+
+    var vsCard = el("div", {class:"card"});
+    vsCard.appendChild(el("div", {class:"vs-header"}, [
+      el("div", {class:"vs-name a"}, [state.nameA]),
+      el("div", {class:"vs-sep"}, ["VS"]),
+      el("div", {class:"vs-name b"}, [state.nameB])
+    ]));
+    vsCard.appendChild(el("div", {class:"totals-row"}, [
+      el("div", {class:"total-box"}, [
+        el("div", {class:"amt"}, [fmt(totalA)]),
+        el("div", {class:"lbl"}, ["misé sur " + state.nameA])
+      ]),
+      el("div", {class:"total-box"}, [
+        el("div", {class:"amt"}, [fmt(totalB)]),
+        el("div", {class:"lbl"}, ["misé sur " + state.nameB])
+      ])
+    ]));
+    container.appendChild(vsCard);
+
+    if(!locked){
+      var formCard = el("div", {class:"card"});
+      formCard.appendChild(el("div", {class:"section-title"}, ["Ajouter un pari"]));
+
+      formCard.appendChild(el("label", {}, ["Nom du parieur"]));
+      var nameInput = el("input", {type:"text", placeholder:"Ex : Camille"});
+      formCard.appendChild(nameInput);
+
+      formCard.appendChild(el("label", {}, ["Mise sur"]));
+      var selected = 'a';
+      var sideA = el("div", {class:"side-btn selected-a", onclick:function(){
+        selected = 'a';
+        sideA.classList.add("selected-a");
+        sideB.classList.remove("selected-b");
+      }}, [state.nameA]);
+      var sideB = el("div", {class:"side-btn", onclick:function(){
+        selected = 'b';
+        sideB.classList.add("selected-b");
+        sideA.classList.remove("selected-a");
+      }}, [state.nameB]);
+      formCard.appendChild(el("div", {class:"side-toggle"}, [sideA, sideB]));
+
+      formCard.appendChild(el("label", {}, ["Montant misé (€)"]));
+      var amountInput = el("input", {type:"number", inputmode:"decimal", min:"0", step:"0.01", placeholder:"Ex : 10"});
+      formCard.appendChild(amountInput);
+
+      formCard.appendChild(el("button", {class:"btn btn-primary", onclick:function(){
+        var name = nameInput.value.trim();
+        var amount = parseFloat(amountInput.value);
+        if(!name){ alert("Merci d'indiquer le nom du parieur."); return; }
+        if(!amount || amount <= 0 || isNaN(amount)){ alert("Merci d'indiquer un montant valide."); return; }
+        state.bets.push({id: uid(), name: name, side: selected, amount: amount});
+        saveState();
+        render();
+      }}, ["Ajouter le pari"]));
+
+      container.appendChild(formCard);
+    }
+
+    var listCard = el("div", {class:"card"});
+    listCard.appendChild(el("div", {class:"section-title"}, ["Paris enregistrés (" + state.bets.length + ")"]));
+    if(state.bets.length === 0){
+      listCard.appendChild(el("div", {class:"empty-state"}, ["Aucun pari pour l'instant."]));
+    } else {
+      state.bets.forEach(function(b){
+        var row = el("div", {class:"bet-item"}, [
+          el("div", {class:"bet-info"}, [
+            el("div", {class:"bet-name"}, [b.name]),
+            el("div", {class:"bet-side " + b.side}, [b.side === 'a' ? state.nameA : state.nameB])
+          ]),
+          el("div", {class:"bet-amount"}, [fmt(b.amount)]),
+          locked ? null : el("button", {class:"bet-remove", onclick:function(){
+            if(confirm("Supprimer le pari de " + b.name + " ?")){
+              state.bets = state.bets.filter(function(x){ return x.id !== b.id; });
+              saveState();
+              render();
+            }
+          }}, ["✕"])
+        ]);
+        listCard.appendChild(row);
+      });
+    }
+    container.appendChild(listCard);
+
+    if(!locked){
+      container.appendChild(el("button", {class:"btn btn-danger", onclick:function(){
+        if(state.bets.length === 0){
+          if(!confirm("Aucun pari enregistré. Clôturer quand même ?")) return;
+        } else if(!confirm("Clôturer les paris ? Plus personne ne pourra miser après ça.")){
+          return;
+        }
+        state.stage = "closed";
+        saveState();
+        render();
+      }}, ["🔒 Clôturer les paris"]));
+    } else {
+      container.appendChild(el("div", {class:"note"}, [
+        el("span", {class:"lock-icon"}, ["🔒"]),
+        "Les paris sont clôturés. Choisis le gagnant ci-dessous."
+      ]));
+      container.appendChild(el("div", {class:"btn-row"}, [
+        el("button", {class:"side-btn selected-a", style:"padding:16px;", onclick:function(){
+          declareWinner('a');
+        }}, [state.nameA]),
+        el("button", {class:"side-btn selected-b", style:"padding:16px;", onclick:function(){
+          declareWinner('b');
+        }}, [state.nameB])
+      ]));
+      container.appendChild(el("button", {class:"btn btn-ghost", style:"margin-top:14px;", onclick:function(){
+        if(confirm("Rouvrir les paris pour modification ?")){
+          state.stage = "betting";
+          saveState();
+          render();
+        }
+      }}, ["↩ Rouvrir les paris"]));
+    }
+  }
+
+  function declareWinner(side){
+    var label = side === 'a' ? state.nameA : state.nameB;
+    if(!confirm("Confirmer : " + label + " a gagné ?")) return;
+    state.winner = side;
+    state.stage = "finished";
+    saveState();
+    render();
+  }
+
+  function computeResults(){
+    var winner = state.winner;
+    var winPool = totalFor(winner);
+    var totalPot = state.bets.reduce(function(s,b){ return s + b.amount; }, 0);
+    var noWinnersBet = winPool <= 0;
+
+    return state.bets.map(function(b){
+      var isWinner = b.side === winner;
+      var gain, profit;
+      if(noWinnersBet){
+        gain = b.amount;
+        profit = 0;
+      } else if(isWinner){
+        gain = totalPot * (b.amount / winPool);
+        profit = gain - b.amount;
+      } else {
+        gain = 0;
+        profit = -b.amount;
+      }
+      return {bet: b, isWinner: isWinner, gain: gain, profit: profit};
+    }).sort(function(x,y){ return y.profit - x.profit; });
+  }
+
+  function renderFinished(container){
+    container.appendChild(el("div", {class:"top-actions"}, [
+      el("button", {class:"link-btn", onclick:resetAll}, ["Nouvelle partie"])
+    ]));
+    container.appendChild(el("h1", {}, ["🎲 Résultats"]));
+
+    var winnerName = state.winner === 'a' ? state.nameA : state.nameB;
+    container.appendChild(el("div", {class:"winner-banner " + state.winner}, ["🏆 Gagnant : " + winnerName]));
+
+    var totalPot = state.bets.reduce(function(s,b){ return s + b.amount; }, 0);
+    var winPool = totalFor(state.winner);
+
+    var summaryCard = el("div", {class:"card"});
+    summaryCard.appendChild(el("div", {class:"totals-row"}, [
+      el("div", {class:"total-box"}, [
+        el("div", {class:"amt"}, [fmt(totalPot)]),
+        el("div", {class:"lbl"}, ["cagnotte totale"])
+      ]),
+      el("div", {class:"total-box"}, [
+        el("div", {class:"amt"}, [fmt(winPool)]),
+        el("div", {class:"lbl"}, ["misé sur le gagnant"])
+      ])
+    ]));
+    container.appendChild(summaryCard);
+
+    if(winPool <= 0 && state.bets.length > 0){
+      container.appendChild(el("div", {class:"note"}, [
+        "Personne n'avait misé sur le gagnant : tout le monde est simplement remboursé de sa mise."
+      ]));
+    }
+
+    var results = computeResults();
+    var listCard = el("div", {class:"card"});
+    listCard.appendChild(el("div", {class:"section-title"}, ["Détail par parieur"]));
+    if(results.length === 0){
+      listCard.appendChild(el("div", {class:"empty-state"}, ["Aucun pari n'avait été enregistré."]));
+    } else {
+      results.forEach(function(r){
+        var profitStr = (r.profit >= 0 ? "+" : "") + fmt(r.profit);
+        var item = el("div", {class:"result-item"}, [
+          el("div", {class:"result-top"}, [
+            el("div", {}, [
+              el("span", {class:"result-name"}, [r.bet.name]),
+              el("span", {class:"pill " + r.bet.side}, [r.bet.side === 'a' ? state.nameA : state.nameB])
+            ]),
+            el("div", {class:"result-profit " + (r.profit >= 0 ? "win" : "lose")}, [profitStr])
+          ]),
+          el("div", {class:"result-detail"}, [
+            "Mise : " + fmt(r.bet.amount) + "  →  Reçoit : " + fmt(r.gain)
+          ])
+        ]);
+        listCard.appendChild(item);
+      });
+    }
+    container.appendChild(listCard);
+
+    container.appendChild(el("div", {class:"note"}, [
+      "Répartition : la cagnotte totale des perdants est redistribuée aux gagnants au prorata de leur mise (chacun récupère aussi sa mise de départ)."
+    ]));
+  }
+
+  function render(){
+    var app = document.getElementById("app");
+    app.innerHTML = "";
+    if(state.stage === "setup"){
+      renderSetup(app);
+    } else if(state.stage === "betting"){
+      renderBetting(app, false);
+    } else if(state.stage === "closed"){
+      renderBetting(app, true);
+    } else if(state.stage === "finished"){
+      renderFinished(app);
+    }
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
